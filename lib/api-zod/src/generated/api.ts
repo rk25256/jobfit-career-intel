@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,7 +17,7 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * @summary List all saved analyses
+ * @summary List all analyses
  */
 export const ListAnalysesResponseItem = zod.object({
   "id": zod.string(),
@@ -35,19 +34,19 @@ export const ListAnalysesResponse = zod.array(ListAnalysesResponseItem)
  * @summary Create a new job fit analysis
  */
 export const CreateAnalysisBody = zod.object({
-  "cvText": zod.string().describe('The full text of the CV\/resume'),
-  "linkedInUrl": zod.string().nullish().describe('Optional LinkedIn profile URL'),
-  "jobDescription": zod.string().nullish().describe('Full job description text (or null if using company+role)'),
-  "companyName": zod.string().nullish().describe('Company name when no full JD is provided'),
-  "roleName": zod.string().nullish().describe('Role name when no full JD is provided')
+  "cvText": zod.string(),
+  "linkedInUrl": zod.string().nullish(),
+  "jobDescription": zod.string().nullish(),
+  "companyName": zod.string().nullish(),
+  "roleName": zod.string().nullish()
 })
 
 export const CreateAnalysisResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "fitScore": zod.number().describe('0-100 fit score'),
-  "fitVerdict": zod.string().describe('STRONG FIT | MODERATE FIT | NOT READY'),
-  "summary": zod.string().describe('Brutally honest 2-3 sentence summary'),
+  "fitScore": zod.number(),
+  "fitVerdict": zod.string(),
+  "summary": zod.string(),
   "strengths": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string()
@@ -55,7 +54,12 @@ export const CreateAnalysisResponse = zod.object({
   "gaps": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string(),
-  "severity": zod.string().describe('high | medium | low')
+  "severity": zod.string().describe('high | medium | low'),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "type": zod.string().describe('course | article | video | book | practice')
+}))
 })),
   "requirementsMatched": zod.number(),
   "totalRequirements": zod.number(),
@@ -69,12 +73,21 @@ export const CreateAnalysisResponse = zod.object({
   "name": zod.string(),
   "type": zod.string().describe('leetcode | system-design | behavioral'),
   "difficulty": zod.string().nullish(),
-  "rationale": zod.string()
+  "rationale": zod.string(),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string()
+}))
 })),
-  "weeklyPlan": zod.array(zod.object({
-  "week": zod.number(),
+  "monthlyPlan": zod.array(zod.object({
+  "month": zod.number(),
   "focus": zod.string(),
   "tasks": zod.array(zod.string())
+})),
+  "companyQuestions": zod.array(zod.object({
+  "question": zod.string(),
+  "type": zod.string().describe('technical | behavioral | culture | role-specific'),
+  "tip": zod.string().describe('How to answer this specific question for this company')
 })),
   "companyIntel": zod.string().nullish(),
   "cvText": zod.string(),
@@ -96,9 +109,9 @@ export const GetAnalysisParams = zod.object({
 export const GetAnalysisResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "fitScore": zod.number().describe('0-100 fit score'),
-  "fitVerdict": zod.string().describe('STRONG FIT | MODERATE FIT | NOT READY'),
-  "summary": zod.string().describe('Brutally honest 2-3 sentence summary'),
+  "fitScore": zod.number(),
+  "fitVerdict": zod.string(),
+  "summary": zod.string(),
   "strengths": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string()
@@ -106,7 +119,12 @@ export const GetAnalysisResponse = zod.object({
   "gaps": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string(),
-  "severity": zod.string().describe('high | medium | low')
+  "severity": zod.string().describe('high | medium | low'),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "type": zod.string().describe('course | article | video | book | practice')
+}))
 })),
   "requirementsMatched": zod.number(),
   "totalRequirements": zod.number(),
@@ -120,12 +138,21 @@ export const GetAnalysisResponse = zod.object({
   "name": zod.string(),
   "type": zod.string().describe('leetcode | system-design | behavioral'),
   "difficulty": zod.string().nullish(),
-  "rationale": zod.string()
+  "rationale": zod.string(),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string()
+}))
 })),
-  "weeklyPlan": zod.array(zod.object({
-  "week": zod.number(),
+  "monthlyPlan": zod.array(zod.object({
+  "month": zod.number(),
   "focus": zod.string(),
   "tasks": zod.array(zod.string())
+})),
+  "companyQuestions": zod.array(zod.object({
+  "question": zod.string(),
+  "type": zod.string().describe('technical | behavioral | culture | role-specific'),
+  "tip": zod.string().describe('How to answer this specific question for this company')
 })),
   "companyIntel": zod.string().nullish(),
   "cvText": zod.string(),
@@ -151,9 +178,9 @@ export const SaveAnalysisBody = zod.object({
 export const SaveAnalysisResponse = zod.object({
   "id": zod.string(),
   "title": zod.string(),
-  "fitScore": zod.number().describe('0-100 fit score'),
-  "fitVerdict": zod.string().describe('STRONG FIT | MODERATE FIT | NOT READY'),
-  "summary": zod.string().describe('Brutally honest 2-3 sentence summary'),
+  "fitScore": zod.number(),
+  "fitVerdict": zod.string(),
+  "summary": zod.string(),
   "strengths": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string()
@@ -161,7 +188,12 @@ export const SaveAnalysisResponse = zod.object({
   "gaps": zod.array(zod.object({
   "title": zod.string(),
   "description": zod.string(),
-  "severity": zod.string().describe('high | medium | low')
+  "severity": zod.string().describe('high | medium | low'),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string(),
+  "type": zod.string().describe('course | article | video | book | practice')
+}))
 })),
   "requirementsMatched": zod.number(),
   "totalRequirements": zod.number(),
@@ -175,12 +207,21 @@ export const SaveAnalysisResponse = zod.object({
   "name": zod.string(),
   "type": zod.string().describe('leetcode | system-design | behavioral'),
   "difficulty": zod.string().nullish(),
-  "rationale": zod.string()
+  "rationale": zod.string(),
+  "resources": zod.array(zod.object({
+  "title": zod.string(),
+  "url": zod.string()
+}))
 })),
-  "weeklyPlan": zod.array(zod.object({
-  "week": zod.number(),
+  "monthlyPlan": zod.array(zod.object({
+  "month": zod.number(),
   "focus": zod.string(),
   "tasks": zod.array(zod.string())
+})),
+  "companyQuestions": zod.array(zod.object({
+  "question": zod.string(),
+  "type": zod.string().describe('technical | behavioral | culture | role-specific'),
+  "tip": zod.string().describe('How to answer this specific question for this company')
 })),
   "companyIntel": zod.string().nullish(),
   "cvText": zod.string(),

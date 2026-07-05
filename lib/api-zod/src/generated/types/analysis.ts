@@ -5,20 +5,18 @@
  * JobFit API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CompanyQuestion } from './companyQuestion';
 import type { Drill } from './drill';
 import type { GapItem } from './gapItem';
+import type { MonthPlan } from './monthPlan';
 import type { StrengthItem } from './strengthItem';
 import type { TailoredBullet } from './tailoredBullet';
-import type { WeekPlan } from './weekPlan';
 
 export interface Analysis {
   id: string;
   title: string;
-  /** 0-100 fit score */
   fitScore: number;
-  /** STRONG FIT | MODERATE FIT | NOT READY */
   fitVerdict: string;
-  /** Brutally honest 2-3 sentence summary */
   summary: string;
   strengths: StrengthItem[];
   gaps: GapItem[];
@@ -27,7 +25,8 @@ export interface Analysis {
   monthsToReady: number;
   tailoredCV: TailoredBullet[];
   drills: Drill[];
-  weeklyPlan: WeekPlan[];
+  monthlyPlan: MonthPlan[];
+  companyQuestions: CompanyQuestion[];
   /** @nullable */
   companyIntel?: string | null;
   cvText: string;

@@ -64,7 +64,6 @@ export const getHealthCheckUrl = () => {
 }
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const healthCheck = async ( options?: RequestInit): Promise<HealthStatus> => {
@@ -142,7 +141,7 @@ export const getListAnalysesUrl = () => {
 }
 
 /**
- * @summary List all saved analyses
+ * @summary List all analyses
  */
 export const listAnalyses = async ( options?: RequestInit): Promise<AnalysisSummary[]> => {
 
@@ -189,7 +188,7 @@ export type ListAnalysesQueryError = ErrorType<unknown>
 
 
 /**
- * @summary List all saved analyses
+ * @summary List all analyses
  */
 
 export function useListAnalyses<TData = Awaited<ReturnType<typeof listAnalyses>>, TError = ErrorType<unknown>>(

@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface WeekPlan {
-  week: number;
-  focus: string;
-  tasks: string[];
+export interface DrillResource {
+  title: string;
+  url: string;
 }

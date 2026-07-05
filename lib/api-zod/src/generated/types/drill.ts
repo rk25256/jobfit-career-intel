@@ -5,6 +5,7 @@
  * JobFit API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { DrillResource } from './drillResource';
 
 export interface Drill {
   name: string;
@@ -13,4 +14,5 @@ export interface Drill {
   /** @nullable */
   difficulty?: string | null;
   rationale: string;
+  resources: DrillResource[];
 }

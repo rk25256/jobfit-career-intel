@@ -7,26 +7,13 @@
  */
 
 export interface AnalysisInput {
-  /** The full text of the CV/resume */
   cvText: string;
-  /**
-     * Optional LinkedIn profile URL
-     * @nullable
-     */
+  /** @nullable */
   linkedInUrl?: string | null;
-  /**
-     * Full job description text (or null if using company+role)
-     * @nullable
-     */
+  /** @nullable */
   jobDescription?: string | null;
-  /**
-     * Company name when no full JD is provided
-     * @nullable
-     */
+  /** @nullable */
   companyName?: string | null;
-  /**
-     * Role name when no full JD is provided
-     * @nullable
-     */
+  /** @nullable */
   roleName?: string | null;
 }

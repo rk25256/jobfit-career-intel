@@ -14,27 +14,14 @@ export interface ErrorResponse {
 }
 
 export interface AnalysisInput {
-  /** The full text of the CV/resume */
   cvText: string;
-  /**
-     * Optional LinkedIn profile URL
-     * @nullable
-     */
+  /** @nullable */
   linkedInUrl?: string | null;
-  /**
-     * Full job description text (or null if using company+role)
-     * @nullable
-     */
+  /** @nullable */
   jobDescription?: string | null;
-  /**
-     * Company name when no full JD is provided
-     * @nullable
-     */
+  /** @nullable */
   companyName?: string | null;
-  /**
-     * Role name when no full JD is provided
-     * @nullable
-     */
+  /** @nullable */
   roleName?: string | null;
 }
 
@@ -47,6 +34,18 @@ export interface AnalysisSummary {
   isSaved: boolean;
 }
 
+export interface GapResource {
+  title: string;
+  url: string;
+  /** course | article | video | book | practice */
+  type: string;
+}
+
+export interface DrillResource {
+  title: string;
+  url: string;
+}
+
 export interface StrengthItem {
   title: string;
   description: string;
@@ -57,6 +56,7 @@ export interface GapItem {
   description: string;
   /** high | medium | low */
   severity: string;
+  resources: GapResource[];
 }
 
 export interface Drill {
@@ -66,12 +66,21 @@ export interface Drill {
   /** @nullable */
   difficulty?: string | null;
   rationale: string;
+  resources: DrillResource[];
 }
 
-export interface WeekPlan {
-  week: number;
+export interface MonthPlan {
+  month: number;
   focus: string;
   tasks: string[];
+}
+
+export interface CompanyQuestion {
+  question: string;
+  /** technical | behavioral | culture | role-specific */
+  type: string;
+  /** How to answer this specific question for this company */
+  tip: string;
 }
 
 export interface TailoredBullet {
@@ -83,11 +92,8 @@ export interface TailoredBullet {
 export interface Analysis {
   id: string;
   title: string;
-  /** 0-100 fit score */
   fitScore: number;
-  /** STRONG FIT | MODERATE FIT | NOT READY */
   fitVerdict: string;
-  /** Brutally honest 2-3 sentence summary */
   summary: string;
   strengths: StrengthItem[];
   gaps: GapItem[];
@@ -96,7 +102,8 @@ export interface Analysis {
   monthsToReady: number;
   tailoredCV: TailoredBullet[];
   drills: Drill[];
-  weeklyPlan: WeekPlan[];
+  monthlyPlan: MonthPlan[];
+  companyQuestions: CompanyQuestion[];
   /** @nullable */
   companyIntel?: string | null;
   cvText: string;

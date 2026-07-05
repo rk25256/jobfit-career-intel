@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGetAnalysis, useSaveAnalysis, getGetAnalysisQueryKey } from '@workspace/api-client-react';
 import { useParams, Link } from 'wouter';
-import { Bookmark, BookmarkCheck, ChevronRight, AlertTriangle, CheckCircle2, Clock, Target, CalendarDays, ExternalLink, RefreshCw } from 'lucide-react';
+import { Bookmark, BookmarkCheck, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,12 +12,9 @@ export default function Report() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  
+
   const { data: analysis, isLoading, isError } = useGetAnalysis(id || '', {
-    query: {
-      enabled: !!id,
-      queryKey: getGetAnalysisQueryKey(id || '')
-    }
+    query: { enabled: !!id, queryKey: getGetAnalysisQueryKey(id || '') }
   });
 
   const saveMutation = useSaveAnalysis();
@@ -25,24 +22,20 @@ export default function Report() {
   const handleSaveToggle = () => {
     if (!analysis) return;
     const newSavedState = !analysis.isSaved;
-    
     saveMutation.mutate({ id: analysis.id, data: { isSaved: newSavedState } }, {
       onSuccess: () => {
-        // Optimistic UI update using setQueryData
-        queryClient.setQueryData(getGetAnalysisQueryKey(analysis.id), (old: any) => 
+        queryClient.setQueryData(getGetAnalysisQueryKey(analysis.id), (old: any) =>
           old ? { ...old, isSaved: newSavedState } : old
         );
-        toast({ 
-          title: newSavedState ? 'Saved' : 'Unsaved', 
-          description: newSavedState ? 'Report saved to your analyses.' : 'Report removed from saved analyses.'
+        toast({
+          title: newSavedState ? 'Saved' : 'Unsaved',
+          description: newSavedState ? 'Report saved to your analyses.' : 'Removed from saved analyses.'
         });
       }
     });
   };
 
-  if (isLoading) {
-    return <ReportSkeleton />;
-  }
+  if (isLoading) return <ReportSkeleton />;
 
   if (isError || !analysis) {
     return (
@@ -51,9 +44,11 @@ export default function Report() {
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="text-center space-y-4">
             <h1 className="font-serif text-3xl font-bold">Report not found</h1>
-            <p className="text-muted-foreground">The analysis you are looking for doesn't exist or there was an error loading it.</p>
+            <p className="text-muted-foreground">This analysis doesn't exist or failed to load.</p>
             <Link href="/analyse">
-              <Button className="mt-4 rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold">Start New Analysis</Button>
+              <Button className="mt-4 rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold">
+                Start New Analysis
+              </Button>
             </Link>
           </div>
         </main>
@@ -61,7 +56,7 @@ export default function Report() {
     );
   }
 
-  const verdictColorClass = 
+  const verdictColorClass =
     analysis.fitVerdict === 'STRONG FIT' ? 'bg-verdict-strong text-white' :
     analysis.fitVerdict === 'MODERATE FIT' ? 'bg-verdict-moderate text-white' :
     'bg-verdict-not-ready text-white';
@@ -69,34 +64,36 @@ export default function Report() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans">
       <Header />
-      
+
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-6 py-12">
+
         {/* Top Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div>
             <div className="font-sans text-[0.65rem] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-3">
-              CAREER REPORT · {new Date(analysis.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              CAREER REPORT · {new Date(analysis.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
             </div>
-            <h1 className="font-serif text-5xl md:text-6xl font-bold leading-tight">
-              {analysis.title}
-            </h1>
+            <h1 className="font-serif text-5xl md:text-6xl font-bold leading-tight">{analysis.title}</h1>
           </div>
-          <div className="flex gap-4 shrink-0">
-            <Button 
-              variant="outline" 
+          <div className="flex gap-3 shrink-0 flex-wrap">
+            <Button
+              variant={analysis.isSaved ? 'default' : 'outline'}
               className="h-12 px-6 rounded-none font-semibold tracking-widest uppercase text-xs border-border"
               onClick={handleSaveToggle}
               disabled={saveMutation.isPending}
+              data-testid="button-save"
             >
-              {analysis.isSaved ? <><BookmarkCheck className="w-4 h-4 mr-2" /> Saved</> : <><Bookmark className="w-4 h-4 mr-2" /> Save</>}
+              {analysis.isSaved
+                ? <><BookmarkCheck className="w-4 h-4 mr-2" /> Saved</>
+                : <><Bookmark className="w-4 h-4 mr-2" /> Save</>}
             </Button>
             <Link href="/analyses">
-              <Button variant="outline" className="h-12 px-6 rounded-none font-semibold tracking-widest uppercase text-xs border-border">
+              <Button variant="outline" className="h-12 px-6 rounded-none font-semibold tracking-widest uppercase text-xs border-border" data-testid="link-analyses">
                 My Analyses
               </Button>
             </Link>
             <Link href="/analyse">
-              <Button className="h-12 px-6 rounded-none font-semibold tracking-widest uppercase text-xs">
+              <Button className="h-12 px-6 rounded-none font-semibold tracking-widest uppercase text-xs" data-testid="link-new-analysis">
                 New Analysis
               </Button>
             </Link>
@@ -105,20 +102,18 @@ export default function Report() {
 
         {/* Hero Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16 animate-in fade-in slide-in-from-bottom-8 duration-700">
-          {/* Verdict Card (Left, takes 2 cols) */}
-          <Card className="rounded-none border-border bg-card lg:col-span-2 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-            <CardContent className="p-8 md:p-12 h-full flex flex-col justify-between relative z-10">
+          {/* Verdict Card */}
+          <Card className="rounded-none border-border bg-card lg:col-span-2">
+            <CardContent className="p-8 md:p-12 h-full flex flex-col justify-between">
               <div className="flex justify-between items-start mb-12">
-                <div className="font-sans text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground">The Verdict</div>
+                <div className="font-sans text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground">Verdict</div>
                 <div className={`text-xs font-bold tracking-widest uppercase px-4 py-1.5 ${verdictColorClass}`}>
                   {analysis.fitVerdict}
                 </div>
               </div>
-              
               <div className="flex flex-col md:flex-row md:items-end gap-10 md:gap-16">
-                <div className="flex items-start">
-                  <div className="font-serif text-8xl md:text-[140px] font-bold leading-none tracking-tighter text-foreground">
+                <div className="flex items-start shrink-0">
+                  <div className="font-serif text-8xl md:text-[140px] font-bold leading-none tracking-tighter">
                     {analysis.fitScore}
                   </div>
                   <div className="text-xl md:text-3xl text-muted-foreground uppercase tracking-widest font-semibold mt-4 md:mt-8 ml-2">
@@ -126,52 +121,36 @@ export default function Report() {
                   </div>
                 </div>
                 <div className="flex-1 pb-4">
-                  <p className="text-xl md:text-2xl font-serif text-foreground leading-snug">
-                    {analysis.summary}
-                  </p>
+                  <p className="text-xl md:text-2xl font-serif text-foreground leading-snug">{analysis.summary}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Stats Grid (Right, takes 1 col) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
-            <StatCard 
-              label="Strengths" 
-              value={analysis.strengths.length.toString()} 
-              color="bg-primary"
-            />
-            <StatCard 
-              label="Gaps" 
-              value={analysis.gaps.length.toString()} 
-              color="bg-destructive"
-            />
-            <StatCard 
-              label="Reqs Matched" 
-              value={`${analysis.requirementsMatched}/${analysis.totalRequirements}`} 
-              color="bg-muted-foreground"
-            />
-            <StatCard 
-              label="Months to Ready" 
-              value={analysis.monthsToReady.toString()} 
-              color="bg-verdict-moderate"
-            />
+          {/* Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
+            <StatCard label="Strengths" value={analysis.strengths.length.toString()} color="bg-primary" />
+            <StatCard label="Gaps" value={analysis.gaps.length.toString()} color="bg-destructive" />
+            <StatCard label="Reqs Matched" value={`${analysis.requirementsMatched}/${analysis.totalRequirements}`} color="bg-muted-foreground" />
+            <StatCard label="Months to Ready" value={analysis.monthsToReady === 0 ? 'Ready' : analysis.monthsToReady.toString()} color="bg-verdict-moderate" />
           </div>
         </div>
 
-        {/* Content Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-          {/* Main Column */}
+        {/* Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-16 gap-y-16">
+
+          {/* Main column */}
           <div className="lg:col-span-2 space-y-16">
+
             {/* Strengths */}
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
               <SectionHeader title="Strengths to Leverage" />
               <div className="space-y-6 mt-8">
                 {analysis.strengths.map((item, i) => (
-                  <div key={i} className="flex gap-6 items-start">
-                    <CheckCircle2 className="w-6 h-6 text-primary shrink-0 mt-1" />
+                  <div key={i} className="flex gap-5 items-start" data-testid={`strength-item-${i}`}>
+                    <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-1" />
                     <div>
-                      <h4 className="font-serif text-xl font-bold mb-2">{item.title}</h4>
+                      <h4 className="font-serif text-xl font-bold mb-1">{item.title}</h4>
                       <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                     </div>
                   </div>
@@ -184,25 +163,49 @@ export default function Report() {
               <SectionHeader title="Critical Gaps" />
               <div className="space-y-6 mt-8">
                 {analysis.gaps.map((item, i) => (
-                  <div key={i} className="border border-border p-6 relative">
+                  <div key={i} className="border border-border relative" data-testid={`gap-item-${i}`}>
                     <div className={`absolute top-0 right-0 h-full w-1 ${
-                      item.severity === 'high' ? 'bg-destructive' : 
+                      item.severity === 'high' ? 'bg-destructive' :
                       item.severity === 'medium' ? 'bg-orange-500' : 'bg-yellow-500'
                     }`} />
-                    <div className="flex gap-4 items-start pr-4">
-                      <AlertTriangle className={`w-5 h-5 shrink-0 mt-1 ${
-                        item.severity === 'high' ? 'text-destructive' : 
-                        item.severity === 'medium' ? 'text-orange-500' : 'text-yellow-500'
-                      }`} />
-                      <div>
-                        <div className="flex items-center gap-3 mb-2">
-                          <h4 className="font-serif text-xl font-bold">{item.title}</h4>
-                          <span className="text-[10px] font-bold tracking-widest uppercase border px-2 py-0.5 border-border text-muted-foreground">
-                            {item.severity} severity
-                          </span>
+                    <div className="p-6 pr-8">
+                      <div className="flex gap-4 items-start mb-4">
+                        <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${
+                          item.severity === 'high' ? 'text-destructive' :
+                          item.severity === 'medium' ? 'text-orange-500' : 'text-yellow-500'
+                        }`} />
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2 flex-wrap">
+                            <h4 className="font-serif text-xl font-bold">{item.title}</h4>
+                            <span className="text-[10px] font-bold tracking-widest uppercase border border-border px-2 py-0.5 text-muted-foreground">
+                              {item.severity}
+                            </span>
+                          </div>
+                          <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                         </div>
-                        <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                       </div>
+                      {item.resources && item.resources.length > 0 && (
+                        <div className="ml-9 mt-4 pt-4 border-t border-border">
+                          <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3">Resources to Close This Gap</div>
+                          <div className="flex flex-wrap gap-2">
+                            {item.resources.map((r, j) => (
+                              <a
+                                key={j}
+                                href={r.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-medium border border-border px-3 py-1.5 hover:bg-muted transition-colors"
+                                data-testid={`gap-resource-${i}-${j}`}
+                              >
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">{r.type}</span>
+                                <span>·</span>
+                                {r.title}
+                                <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -212,21 +215,21 @@ export default function Report() {
             {/* Tailored CV */}
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
               <SectionHeader title="CV Tailoring Strategy" />
-              <p className="text-muted-foreground mb-8 mt-6 text-lg">
-                Your current bullets aren't highlighting what this specific role demands. Here is exactly how to rewrite them.
+              <p className="text-muted-foreground mt-6 mb-8 text-lg">
+                Your current bullets aren't highlighting what this role demands. Here's exactly how to rewrite them.
               </p>
-              <div className="space-y-8">
+              <div className="space-y-6">
                 {analysis.tailoredCV.map((item, i) => (
-                  <div key={i} className="border border-border">
-                    <div className="bg-muted px-4 py-2 border-b border-border font-sans text-xs font-bold tracking-widest uppercase text-muted-foreground">
-                      SECTION: {item.section}
+                  <div key={i} className="border border-border" data-testid={`cv-bullet-${i}`}>
+                    <div className="bg-muted px-4 py-2 border-b border-border font-sans text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
+                      {item.section}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
-                      <div className="p-6 bg-red-50/50 dark:bg-red-950/10">
-                        <div className="text-[10px] font-bold tracking-widest uppercase text-destructive mb-3">Original Bullet</div>
-                        <p className="text-sm line-through opacity-70">{item.original}</p>
+                      <div className="p-5">
+                        <div className="text-[10px] font-bold tracking-widest uppercase text-destructive mb-3">Original</div>
+                        <p className="text-sm line-through opacity-60">{item.original}</p>
                       </div>
-                      <div className="p-6 bg-green-50/50 dark:bg-green-950/10">
+                      <div className="p-5">
                         <div className="text-[10px] font-bold tracking-widest uppercase text-green-600 mb-3">Tailored Rewrite</div>
                         <p className="text-sm font-medium">{item.tailored}</p>
                       </div>
@@ -235,53 +238,99 @@ export default function Report() {
                 ))}
               </div>
             </section>
+
+            {/* Company Questions */}
+            {(analysis.companyQuestions ?? []).length > 0 && (
+              <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
+                <SectionHeader title="Company-Specific Interview Questions" />
+                <p className="text-muted-foreground mt-6 mb-8 text-lg">
+                  Questions this company is known to ask — and exactly how to answer them.
+                </p>
+                <div className="space-y-6">
+                  {analysis.companyQuestions.map((q, i) => (
+                    <div key={i} className="border border-border" data-testid={`company-question-${i}`}>
+                      <div className="p-6">
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="text-[10px] font-bold tracking-widest uppercase border border-border px-2 py-1 text-muted-foreground">
+                            {q.type}
+                          </span>
+                        </div>
+                        <h4 className="font-serif text-lg font-bold mb-4">"{q.question}"</h4>
+                        <div className="pt-4 border-t border-border">
+                          <div className="text-[10px] font-bold tracking-widest uppercase text-primary mb-2">How to Answer</div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{q.tip}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
 
-          {/* Sidebar Column */}
+          {/* Sidebar */}
           <div className="space-y-12">
-            {/* Drills */}
+
+            {/* Named Drills */}
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
               <SectionHeader title="Named Drills" />
               <div className="space-y-4 mt-6">
                 {analysis.drills.map((drill, i) => (
-                  <Card key={i} className="rounded-none border-border shadow-none">
-                    <CardContent className="p-5">
+                  <div key={i} className="border border-border" data-testid={`drill-item-${i}`}>
+                    <div className="p-5">
                       <div className="flex justify-between items-start mb-3">
                         <span className="text-[10px] font-bold tracking-widest uppercase bg-muted px-2 py-1 text-muted-foreground">
                           {drill.type}
                         </span>
                         {drill.difficulty && (
                           <span className={`text-[10px] font-bold tracking-widest uppercase ${
-                            drill.difficulty.toLowerCase() === 'hard' ? 'text-destructive' : 
+                            drill.difficulty.toLowerCase() === 'hard' ? 'text-destructive' :
                             drill.difficulty.toLowerCase() === 'medium' ? 'text-orange-500' : 'text-green-600'
                           }`}>
                             {drill.difficulty}
                           </span>
                         )}
                       </div>
-                      <h4 className="font-serif font-bold text-lg mb-2">{drill.name}</h4>
-                      <p className="text-sm text-muted-foreground">{drill.rationale}</p>
-                    </CardContent>
-                  </Card>
+                      <h4 className="font-serif font-bold text-base mb-2">{drill.name}</h4>
+                      <p className="text-xs text-muted-foreground mb-4 leading-relaxed">{drill.rationale}</p>
+                      {drill.resources && drill.resources.length > 0 && (
+                        <div className="flex flex-col gap-1.5 pt-3 border-t border-border">
+                          {drill.resources.map((r, j) => (
+                            <a
+                              key={j}
+                              href={r.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                              data-testid={`drill-resource-${i}-${j}`}
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              {r.title}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
 
-            {/* Weekly Plan */}
+            {/* Monthly Prep Plan */}
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-              <SectionHeader title="Prep Roadmap" />
+              <SectionHeader title="Month-by-Month Roadmap" />
               <div className="mt-6 border-l border-border ml-2 space-y-8 pb-4">
-                {analysis.weeklyPlan.map((plan, i) => (
-                  <div key={i} className="relative pl-6">
+                {(analysis.monthlyPlan ?? []).map((plan, i) => (
+                  <div key={i} className="relative pl-6" data-testid={`month-plan-${i}`}>
                     <div className="absolute -left-[5px] top-1.5 w-[9px] h-[9px] bg-primary rounded-full ring-4 ring-background" />
                     <div className="text-xs font-bold tracking-widest uppercase text-primary mb-1">
-                      Week {plan.week}
+                      Month {plan.month}
                     </div>
                     <h4 className="font-serif font-bold text-lg mb-3">{plan.focus}</h4>
                     <ul className="space-y-2">
                       {plan.tasks.map((task, j) => (
                         <li key={j} className="text-sm text-muted-foreground flex gap-2">
-                          <span className="text-primary mt-0.5">•</span>
+                          <span className="text-primary mt-0.5 shrink-0">·</span>
                           {task}
                         </li>
                       ))}
@@ -291,7 +340,7 @@ export default function Report() {
               </div>
             </section>
 
-            {/* Company Intel (if available) */}
+            {/* Company Intel */}
             {analysis.companyIntel && (
               <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
                 <SectionHeader title="Company Intel" />
@@ -309,16 +358,12 @@ export default function Report() {
   );
 }
 
-function StatCard({ label, value, color }: { label: string, value: string, color: string }) {
+function StatCard({ label, value, color }: { label: string; value: string; color: string }) {
   return (
-    <div className="border border-border p-6 bg-card relative overflow-hidden flex flex-col justify-center h-32">
-      <div className={`absolute right-0 top-0 bottom-0 w-2 ${color}`} />
-      <div className="font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-2">
-        {label}
-      </div>
-      <div className="font-serif text-4xl font-bold">
-        {value}
-      </div>
+    <div className="border border-border p-6 bg-card relative overflow-hidden flex flex-col justify-center h-32" data-testid={`stat-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+      <div className={`absolute right-0 top-0 bottom-0 w-1.5 ${color}`} />
+      <div className="font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-2">{label}</div>
+      <div className="font-serif text-4xl font-bold">{value}</div>
     </div>
   );
 }
@@ -326,9 +371,7 @@ function StatCard({ label, value, color }: { label: string, value: string, color
 function SectionHeader({ title }: { title: string }) {
   return (
     <div className="border-b border-border pb-4">
-      <h3 className="font-sans text-xs font-bold tracking-[0.2em] uppercase text-foreground">
-        {title}
-      </h3>
+      <h3 className="font-sans text-xs font-bold tracking-[0.2em] uppercase text-foreground">{title}</h3>
     </div>
   );
 }
@@ -343,48 +386,41 @@ function ReportSkeleton() {
             <Skeleton className="h-4 w-48 mb-4 rounded-none" />
             <Skeleton className="h-16 w-[400px] md:w-[600px] rounded-none" />
           </div>
-          <div className="flex gap-4">
-            <Skeleton className="h-12 w-32 rounded-none" />
-            <Skeleton className="h-12 w-32 rounded-none" />
+          <div className="flex gap-3">
+            <Skeleton className="h-12 w-28 rounded-none" />
+            <Skeleton className="h-12 w-36 rounded-none" />
             <Skeleton className="h-12 w-40 rounded-none" />
           </div>
         </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16">
           <Skeleton className="h-80 lg:col-span-2 rounded-none" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
             <Skeleton className="h-32 rounded-none" />
             <Skeleton className="h-32 rounded-none" />
             <Skeleton className="h-32 rounded-none" />
             <Skeleton className="h-32 rounded-none" />
           </div>
         </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-16 gap-y-16">
           <div className="lg:col-span-2 space-y-16">
             <div>
-              <Skeleton className="h-6 w-64 mb-8 rounded-none" />
+              <Skeleton className="h-5 w-48 mb-8 rounded-none" />
               <div className="space-y-6">
-                <Skeleton className="h-24 w-full rounded-none" />
-                <Skeleton className="h-24 w-full rounded-none" />
-                <Skeleton className="h-24 w-full rounded-none" />
+                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-none" />)}
               </div>
             </div>
             <div>
-              <Skeleton className="h-6 w-64 mb-8 rounded-none" />
+              <Skeleton className="h-5 w-40 mb-8 rounded-none" />
               <div className="space-y-6">
-                <Skeleton className="h-32 w-full rounded-none" />
-                <Skeleton className="h-32 w-full rounded-none" />
+                {[1, 2, 3].map(i => <Skeleton key={i} className="h-36 rounded-none" />)}
               </div>
             </div>
           </div>
           <div className="space-y-12">
             <div>
-              <Skeleton className="h-6 w-48 mb-8 rounded-none" />
+              <Skeleton className="h-5 w-36 mb-6 rounded-none" />
               <div className="space-y-4">
-                <Skeleton className="h-32 w-full rounded-none" />
-                <Skeleton className="h-32 w-full rounded-none" />
-                <Skeleton className="h-32 w-full rounded-none" />
+                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32 rounded-none" />)}
               </div>
             </div>
           </div>

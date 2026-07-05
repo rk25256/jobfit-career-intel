@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: JobFit API specification
@@ -18,7 +17,6 @@ paths:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -31,7 +29,7 @@ paths:
     get:
       operationId: listAnalyses
       tags: [analyses]
-      summary: List all saved analyses
+      summary: List all analyses
       responses:
         "200":
           description: List of analyses
@@ -128,37 +126,29 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
 
     AnalysisInput:
       type: object
       properties:
         cvText:
           type: string
-          description: The full text of the CV/resume
         linkedInUrl:
           type: ["string", "null"]
-          description: Optional LinkedIn profile URL
         jobDescription:
           type: ["string", "null"]
-          description: Full job description text (or null if using company+role)
         companyName:
           type: ["string", "null"]
-          description: Company name when no full JD is provided
         roleName:
           type: ["string", "null"]
-          description: Role name when no full JD is provided
-      required:
-        - cvText
+      required: [cvText]
 
     AnalysisSummary:
       type: object
@@ -176,13 +166,28 @@ components:
           format: date-time
         isSaved:
           type: boolean
-      required:
-        - id
-        - title
-        - fitScore
-        - fitVerdict
-        - createdAt
-        - isSaved
+      required: [id, title, fitScore, fitVerdict, createdAt, isSaved]
+
+    GapResource:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        type:
+          type: string
+          description: "course | article | video | book | practice"
+      required: [title, url, type]
+
+    DrillResource:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+      required: [title, url]
 
     StrengthItem:
       type: object
@@ -191,9 +196,7 @@ components:
           type: string
         description:
           type: string
-      required:
-        - title
-        - description
+      required: [title, description]
 
     GapItem:
       type: object
@@ -205,10 +208,11 @@ components:
         severity:
           type: string
           description: "high | medium | low"
-      required:
-        - title
-        - description
-        - severity
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/GapResource"
+      required: [title, description, severity, resources]
 
     Drill:
       type: object
@@ -222,15 +226,16 @@ components:
           type: ["string", "null"]
         rationale:
           type: string
-      required:
-        - name
-        - type
-        - rationale
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/DrillResource"
+      required: [name, type, rationale, resources]
 
-    WeekPlan:
+    MonthPlan:
       type: object
       properties:
-        week:
+        month:
           type: integer
         focus:
           type: string
@@ -238,10 +243,20 @@ components:
           type: array
           items:
             type: string
-      required:
-        - week
-        - focus
-        - tasks
+      required: [month, focus, tasks]
+
+    CompanyQuestion:
+      type: object
+      properties:
+        question:
+          type: string
+        type:
+          type: string
+          description: "technical | behavioral | culture | role-specific"
+        tip:
+          type: string
+          description: "How to answer this specific question for this company"
+      required: [question, type, tip]
 
     TailoredBullet:
       type: object
@@ -252,10 +267,7 @@ components:
           type: string
         section:
           type: string
-      required:
-        - original
-        - tailored
-        - section
+      required: [original, tailored, section]
 
     Analysis:
       type: object
@@ -266,13 +278,10 @@ components:
           type: string
         fitScore:
           type: integer
-          description: "0-100 fit score"
         fitVerdict:
           type: string
-          description: "STRONG FIT | MODERATE FIT | NOT READY"
         summary:
           type: string
-          description: "Brutally honest 2-3 sentence summary"
         strengths:
           type: array
           items:
@@ -295,10 +304,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Drill"
-        weeklyPlan:
+        monthlyPlan:
           type: array
           items:
-            $ref: "#/components/schemas/WeekPlan"
+            $ref: "#/components/schemas/MonthPlan"
+        companyQuestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompanyQuestion"
         companyIntel:
           type: ["string", "null"]
         cvText:
@@ -327,7 +340,8 @@ components:
         - monthsToReady
         - tailoredCV
         - drills
-        - weeklyPlan
+        - monthlyPlan
+        - companyQuestions
         - cvText
         - isSaved
         - createdAt
@@ -337,5 +351,4 @@ components:
       properties:
         isSaved:
           type: boolean
-      required:
-        - isSaved
+      required: [isSaved]
