@@ -9,6 +9,7 @@ import { useState, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { Upload, X, Loader2, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { parseCvFile } from '@/lib/parse-cv';
 
 export default function Analyse() {
   const [step, setStep] = useState<1 | 2>(1);
@@ -29,24 +30,27 @@ export default function Analyse() {
 
   const createAnalysis = useCreateAnalysis();
 
+  const [isParsing, setIsParsing] = useState(false);
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.name.endsWith('.txt')) {
-      const text = await file.text();
+    setIsParsing(true);
+    try {
+      const text = await parseCvFile(file);
+      if (!text || text.trim().length < 50) {
+        toast({ title: 'Could not read file', description: 'The file appears to be empty or unreadable. Try pasting your CV text instead.', variant: 'destructive' });
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
       setFileName(file.name);
       setCvText(text);
-    } else {
-      // PDF and DOCX cannot be parsed client-side without heavy libraries.
-      // Prompt the user to paste the text instead.
-      toast({
-        title: 'PDF/DOCX detected',
-        description: 'Please copy and paste your CV text into the text box below. PDF parsing requires a server-side library.',
-        variant: 'destructive',
-      });
-      // Reset the input so they can try again
+    } catch (err) {
+      toast({ title: 'Upload failed', description: err instanceof Error ? err.message : 'Could not read file. Try pasting your CV text instead.', variant: 'destructive' });
       if (fileInputRef.current) fileInputRef.current.value = '';
+    } finally {
+      setIsParsing(false);
     }
   };
 
@@ -123,7 +127,12 @@ export default function Analyse() {
                   <Label className="font-sans text-xs font-bold tracking-[0.1em] uppercase text-foreground/80">CV / Resume</Label>
                   <Card className="rounded-none border-border shadow-none">
                     <CardContent className="p-6 space-y-4">
-                      {fileName ? (
+                      {isParsing ? (
+                        <div className="border-2 border-dashed border-border p-8 text-center">
+                          <Loader2 className="w-6 h-6 text-muted-foreground mx-auto mb-4 animate-spin" />
+                          <p className="text-sm font-medium">Reading your CV...</p>
+                        </div>
+                      ) : fileName ? (
                         <div className="flex items-center justify-between bg-muted/50 border border-border p-4">
                           <div className="flex items-center gap-3">
                             <FileText className="w-5 h-5 text-muted-foreground" />
