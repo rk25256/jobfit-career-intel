@@ -110,7 +110,12 @@ Return a JSON object with this EXACT schema. Every field is required:
     {
       "question": "<specific interview question this company is known to ask>",
       "type": "<technical|behavioral|culture|role-specific>",
-      "tip": "<1-2 sentences: how to answer for this company specifically>"
+      "tip": "<1-2 sentences: how to answer for this company specifically — reference their values, products, or LP>",
+      "leetcodeProblems": [
+        { "title": "<LeetCode problem name e.g. 'Two Sum'>", "url": "https://leetcode.com/problems/[slug]/", "difficulty": "<Easy|Medium|Hard>" }
+      ],
+      "theoryTopics": ["<concept to study e.g. 'HashMap internals', 'BFS vs DFS'>"],
+      "followUpQuestions": ["<likely follow-up e.g. 'What if the array is sorted?'>"]
     }
   ],
   "companyIntel": "<2-3 sentences: engineering culture, what they look for, interview process>"
@@ -125,7 +130,9 @@ RULES:
 - Provide exactly 5-7 gaps
 - Provide exactly 8 drills (4 leetcode, 2 system-design, 2 behavioral)
 - Provide exactly 5 tailored CV bullets
-- Provide exactly 6 company-specific questions
+- Provide exactly 10 company-specific questions (6 technical, 2 behavioral, 2 culture/role-specific)
+- For technical questions: populate leetcodeProblems (1-2 real problems with correct slugs), theoryTopics (2-3 concepts), followUpQuestions (1-2 likely follow-ups)
+- For behavioral/culture questions: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2 follow-ups only)
 - LeetCode URLs: https://leetcode.com/problems/[slug]/
 - Never use placeholder URLs like "example.com" or "#"`;
 
