@@ -124,15 +124,42 @@ Return a JSON object with this EXACT schema. Every field is required:
 }
 
 QUESTION GENERATION RULES — read carefully:
-You must generate a COMPREHENSIVE question bank that covers virtually everything this company is known to ask for this type of role. Cross-reference the candidate's CV to add targeted questions about their specific projects, tech stack, claimed skills, and any notable gaps.
+For EVERY section below, generate TWO kinds of questions and mix them together:
+  (A) STANDARD questions — what this company asks every candidate at this level for this role type
+  (B) CV-PERSONALISED questions — questions triggered by something specific in THIS candidate's CV: a project they listed, a skill they claim, a technology they used, a gap visible from their background, or an experience they mentioned
+Label each with "source": "standard" or "source": "cv-personalised" inside the object (add this field).
+The blend should feel like a real interviewer who read the CV before the call.
 
 companyQuestions breakdown — provide ALL of the following:
-  DS & Algorithms (subtype: ds-algo): 6 questions — arrays/strings, trees/graphs, DP, sorting/searching, hash maps, recursion. Pick the ones most relevant to this company's known OA/interview style. For each: 1-2 LeetCode problems, 2-3 theory topics, 1-2 follow-ups.
-  System Design (subtype: system-design): 3 questions — scaled to the role level (intern/junior = simpler components; senior = full distributed systems). For each: theoryTopics only (no LeetCode), 1-2 follow-ups.
-  Language & Tech (subtype: language): 3 questions — probe the specific languages/frameworks on the CV AND those required by the JD that the candidate is weak on. For each: theoryTopics (2-3 concepts), 1-2 follow-ups, no LeetCode.
-  Domain-Specific (subtype: domain): 2 questions — role-specific knowledge (e.g. OS/networking for systems roles, ML for ML roles, web fundamentals for frontend). For each: theoryTopics, follow-ups.
-  Behavioral (subtype: leadership|teamwork): 5 questions — use the company's known framework (e.g. Amazon LP, Google googliness). Reference specific experiences or projects from the CV where possible. No LeetCode, no theoryTopics, 1-2 follow-ups.
-  Culture & Motivation (subtype: motivation|fit): 3 questions — why this company, why this role, career goals. Tie tips to this company's specific culture/mission. No LeetCode, no theoryTopics, 1-2 follow-ups.
+  DS & Algorithms (subtype: ds-algo): 7 questions total
+    - 4 standard: company's known OA/interview patterns (arrays, trees, DP, graphs, hash maps, recursion, sliding window — pick most relevant to this company)
+    - 3 cv-personalised: based on data structures or algorithms visible or conspicuously absent from the CV (e.g. if they list a graph project → ask about BFS/DFS; if no DP experience → ask a DP warm-up)
+    For each: 1-2 LeetCode problems, 2-3 theoryTopics, 1-2 followUpQuestions.
+
+  System Design (subtype: system-design): 4 questions total
+    - 2 standard: canonical system design questions at this role's level (intern/junior = component design; senior = distributed systems)
+    - 2 cv-personalised: design questions about systems the candidate actually built or claims to know (e.g. if they built a REST API → "walk me through how you'd scale that API")
+    For each: theoryTopics (2-3 concepts), followUpQuestions (1-2), leetcodeProblems=[].
+
+  Language & Tech (subtype: language): 4 questions total
+    - 2 standard: core language questions the JD requires (syntax, memory, concurrency, OOP/FP)
+    - 2 cv-personalised: drill into specific frameworks/libraries the candidate listed (e.g. if they list React → "explain the React reconciliation algorithm"; if they list Flask → "how does Flask handle request context?")
+    For each: theoryTopics (2-3 concepts), followUpQuestions (1-2), leetcodeProblems=[].
+
+  Domain-Specific (subtype: domain): 3 questions total
+    - 2 standard: role-relevant knowledge (OS/networking for systems, ML theory for ML, web fundamentals for frontend, etc.)
+    - 1 cv-personalised: based on a domain topic the candidate touched in their CV projects or coursework
+    For each: theoryTopics (2-3 concepts), followUpQuestions (1-2), leetcodeProblems=[].
+
+  Behavioral (subtype: leadership|teamwork): 6 questions total
+    - 3 standard: company's known behavioral framework (e.g. Amazon LP principles, Google googliness, Meta's growth mindset) — pick LPs/values most tested at this company
+    - 3 cv-personalised: questions that explicitly reference a project, role, or experience named in the CV (e.g. "You listed X project — tell me about a time you had to make a hard technical decision on it")
+    For each: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2).
+
+  Culture & Motivation (subtype: motivation|fit): 4 questions total
+    - 2 standard: why this company, career goals, values alignment
+    - 2 cv-personalised: questions about choices visible in their background (e.g. "You studied X but are applying for Y — walk me through that decision"; "Your CV shows you've worked mostly in Z — how does that translate here?")
+    For each: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2).
 
 drills MUST include:
   - One drill for every ds-algo and system-design companyQuestion (isExtra: false)

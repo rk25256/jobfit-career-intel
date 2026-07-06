@@ -414,9 +414,23 @@ function QuestionBank({ questions }: { questions: any[] }) {
 }
 
 function QuestionCard({ q, index }: { q: any; index: string }) {
+  const isCvPersonalised = q.source === 'cv-personalised';
   return (
-    <div className="border border-border" data-testid={`company-question-${index}`}>
+    <div className={`border ${isCvPersonalised ? 'border-primary/40 bg-primary/[0.02]' : 'border-border'}`} data-testid={`company-question-${index}`}>
       <div className="p-6">
+        {/* Source badge */}
+        {q.source && (
+          <div className="mb-3">
+            <span className={`text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 ${
+              isCvPersonalised
+                ? 'bg-primary/10 text-primary border border-primary/20'
+                : 'bg-muted text-muted-foreground'
+            }`}>
+              {isCvPersonalised ? '✦ CV Personalised' : 'Standard'}
+            </span>
+          </div>
+        )}
+
         {/* Question */}
         <h4 className="font-serif text-lg font-bold mb-4">"{q.question}"</h4>
 
