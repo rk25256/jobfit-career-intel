@@ -61,7 +61,7 @@ You MUST respond with ONLY valid JSON — no markdown, no explanation, no preamb
 ${targetDescription}${linkedInContext}
 
 CV/Resume:
-${cvText.substring(0, 8000)}
+${cvText.substring(0, 6000)}
 
 Return a JSON object with this EXACT schema. Every field is required:
 {
@@ -70,64 +70,63 @@ Return a JSON object with this EXACT schema. Every field is required:
   "fitVerdict": "<STRONG FIT|MODERATE FIT|NOT READY>",
   "summary": "<2-3 sentence brutally honest verdict — name specific strengths and specific gaps>",
   "strengths": [
-    { "title": "<specific strength>", "description": "<why this matters for this role, with evidence from CV>" }
+    { "title": "<specific strength>", "description": "<1 sentence: why it matters for this role with CV evidence>" }
   ],
   "gaps": [
     {
       "title": "<specific gap>",
-      "description": "<what's missing and exactly why it matters for this role>",
+      "description": "<1-2 sentences: what's missing and why it matters for this role>",
       "severity": "<high|medium|low>",
       "resources": [
-        { "title": "<specific resource name e.g. 'MIT OCW 6.006 Algorithms'>", "url": "<real URL>", "type": "<course|article|video|book|practice>" }
+        { "title": "<resource name>", "url": "<real URL>", "type": "<course|article|video|book|practice>" }
       ]
     }
   ],
   "requirementsMatched": <integer>,
   "totalRequirements": <integer>,
-  "monthsToReady": <integer — realistic months needed; 0 if already strong fit>,
+  "monthsToReady": <integer — realistic months needed; 0 if already strong fit; max 6>,
   "tailoredCV": [
-    { "original": "<exact bullet from CV>", "tailored": "<rewritten with JD keywords and stronger framing>", "section": "<Experience|Projects|Skills|Education>" }
+    { "original": "<exact bullet from CV>", "tailored": "<rewritten with JD keywords>", "section": "<Experience|Projects|Skills|Education>" }
   ],
   "drills": [
     {
       "name": "<specific named drill e.g. 'LeetCode #200 Number of Islands' or 'Design a URL Shortener' or 'Tell me about a time you failed'>",
       "type": "<leetcode|system-design|behavioral>",
       "difficulty": "<Easy|Medium|Hard|null>",
-      "rationale": "<why this specific drill for this specific role>",
+      "rationale": "<1 sentence: why this drill for this role>",
       "resources": [
-        { "title": "<resource name e.g. 'LeetCode #200' or 'Grokking System Design'>", "url": "<real URL>" }
+        { "title": "<resource name>", "url": "<real URL>" }
       ]
     }
   ],
   "monthlyPlan": [
     {
       "month": <integer starting from 1>,
-      "focus": "<month theme e.g. 'DSA Fundamentals'>",
-      "tasks": ["<specific actionable task>", "<another specific task>", "<another>"]
+      "focus": "<month theme>",
+      "tasks": ["<specific task>", "<specific task>", "<specific task>"]
     }
   ],
   "companyQuestions": [
     {
       "question": "<specific interview question this company is known to ask>",
       "type": "<technical|behavioral|culture|role-specific>",
-      "tip": "<exactly how to answer this for this company — reference their values, products, or culture>"
+      "tip": "<1-2 sentences: how to answer for this company specifically>"
     }
   ],
-  "companyIntel": "<3-4 sentences: company engineering culture, what they really look for, recent relevant news, interview process specifics>"
+  "companyIntel": "<2-3 sentences: engineering culture, what they look for, interview process>"
 }
 
-CRITICAL RULES:
+RULES:
 - fitScore: 80-100 = STRONG FIT, 50-79 = MODERATE FIT, 0-49 = NOT READY
-- monthlyPlan MUST have exactly monthsToReady entries (one per month). If monthsToReady is 0, provide 1 month anyway.
-- Each gap MUST have 2-3 resources with real, working URLs (Coursera, YouTube, LeetCode, GitHub, official docs, etc.)
-- Each drill MUST have 1-2 resources with real URLs
-- Provide 5-8 strengths with specific evidence from the CV
-- Provide 5-12 gaps — be brutally specific, not generic
-- Provide 10-15 named drills (mix: ~6 leetcode, ~4 system-design, ~5 behavioral)
-- Provide 8-15 tailored CV bullets that use exact keywords from the JD
-- Provide 8-12 company-specific questions — research what this company actually asks
-- companyQuestions tips must reference the specific company's values/products/culture
-- For resources: use real URLs. For LeetCode: https://leetcode.com/problems/[slug]/. For YouTube: https://youtube.com/watch?v=[id]. For Coursera: https://coursera.org/learn/[slug].
+- monthlyPlan MUST have exactly monthsToReady entries. If monthsToReady is 0, provide 1 entry.
+- Each gap MUST have exactly 2 resources with real URLs (Coursera, YouTube, LeetCode, GitHub, official docs)
+- Each drill MUST have exactly 1 resource with a real URL
+- Provide exactly 4-5 strengths
+- Provide exactly 5-7 gaps
+- Provide exactly 8 drills (4 leetcode, 2 system-design, 2 behavioral)
+- Provide exactly 5 tailored CV bullets
+- Provide exactly 6 company-specific questions
+- LeetCode URLs: https://leetcode.com/problems/[slug]/
 - Never use placeholder URLs like "example.com" or "#"`;
 
   let rawResponse = "";
@@ -135,7 +134,7 @@ CRITICAL RULES:
   try {
     const message = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: 8192,
+      max_tokens: 16000,
       messages: [{ role: "user", content: userPrompt }],
       system: systemPrompt,
     });

@@ -129,8 +129,8 @@ export default function Report() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-4">
-            <StatCard label="Strengths" value={analysis.strengths.length.toString()} color="bg-primary" />
-            <StatCard label="Gaps" value={analysis.gaps.length.toString()} color="bg-destructive" />
+            <StatCard label="Strengths" value={(analysis.strengths ?? []).length.toString()} color="bg-primary" />
+            <StatCard label="Gaps" value={(analysis.gaps ?? []).length.toString()} color="bg-destructive" />
             <StatCard label="Reqs Matched" value={`${analysis.requirementsMatched}/${analysis.totalRequirements}`} color="bg-muted-foreground" />
             <StatCard label="Months to Ready" value={analysis.monthsToReady === 0 ? 'Ready' : analysis.monthsToReady.toString()} color="bg-verdict-moderate" />
           </div>
@@ -146,7 +146,7 @@ export default function Report() {
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
               <SectionHeader title="Strengths to Leverage" />
               <div className="space-y-6 mt-8">
-                {analysis.strengths.map((item, i) => (
+                {(analysis.strengths ?? []).map((item, i) => (
                   <div key={i} className="flex gap-5 items-start" data-testid={`strength-item-${i}`}>
                     <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-1" />
                     <div>
@@ -162,7 +162,7 @@ export default function Report() {
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
               <SectionHeader title="Critical Gaps" />
               <div className="space-y-6 mt-8">
-                {analysis.gaps.map((item, i) => (
+                {(analysis.gaps ?? []).map((item, i) => (
                   <div key={i} className="border border-border relative" data-testid={`gap-item-${i}`}>
                     <div className={`absolute top-0 right-0 h-full w-1 ${
                       item.severity === 'high' ? 'bg-destructive' :
@@ -219,7 +219,7 @@ export default function Report() {
                 Your current bullets aren't highlighting what this role demands. Here's exactly how to rewrite them.
               </p>
               <div className="space-y-6">
-                {analysis.tailoredCV.map((item, i) => (
+                {(analysis.tailoredCV ?? []).map((item, i) => (
                   <div key={i} className="border border-border" data-testid={`cv-bullet-${i}`}>
                     <div className="bg-muted px-4 py-2 border-b border-border font-sans text-[10px] font-bold tracking-widest uppercase text-muted-foreground">
                       {item.section}
@@ -247,7 +247,7 @@ export default function Report() {
                   Questions this company is known to ask — and exactly how to answer them.
                 </p>
                 <div className="space-y-6">
-                  {analysis.companyQuestions.map((q, i) => (
+                  {(analysis.companyQuestions ?? []).map((q, i) => (
                     <div key={i} className="border border-border" data-testid={`company-question-${i}`}>
                       <div className="p-6">
                         <div className="flex items-center gap-3 mb-4">
@@ -275,7 +275,7 @@ export default function Report() {
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
               <SectionHeader title="Named Drills" />
               <div className="space-y-4 mt-6">
-                {analysis.drills.map((drill, i) => (
+                {(analysis.drills ?? []).map((drill, i) => (
                   <div key={i} className="border border-border" data-testid={`drill-item-${i}`}>
                     <div className="p-5">
                       <div className="flex justify-between items-start mb-3">
@@ -328,7 +328,7 @@ export default function Report() {
                     </div>
                     <h4 className="font-serif font-bold text-lg mb-3">{plan.focus}</h4>
                     <ul className="space-y-2">
-                      {plan.tasks.map((task, j) => (
+                      {(plan.tasks ?? []).map((task, j) => (
                         <li key={j} className="text-sm text-muted-foreground flex gap-2">
                           <span className="text-primary mt-0.5 shrink-0">·</span>
                           {task}

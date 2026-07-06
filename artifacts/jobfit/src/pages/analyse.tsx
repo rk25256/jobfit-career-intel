@@ -101,7 +101,7 @@ export default function Analyse() {
             <div>
               <h2 className="font-serif text-3xl font-bold mb-4">Analysing your fit...</h2>
               <p className="text-muted-foreground max-w-md mx-auto">
-                Parsing history, cross-referencing demands, and preparing your brutal editorial briefing. This usually takes 10-30 seconds.
+                Parsing history, cross-referencing demands, and preparing your brutal editorial briefing. This usually takes 60–90 seconds.
               </p>
             </div>
             <div className="w-64 h-1 bg-border relative overflow-hidden">
