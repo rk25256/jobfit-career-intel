@@ -88,17 +88,6 @@ Return a JSON object with this EXACT schema. Every field is required:
   "tailoredCV": [
     { "original": "<exact bullet from CV>", "tailored": "<rewritten with JD keywords>", "section": "<Experience|Projects|Skills|Education>" }
   ],
-  "drills": [
-    {
-      "name": "<specific named drill e.g. 'LeetCode #200 Number of Islands' or 'Design a URL Shortener' or 'Tell me about a time you failed'>",
-      "type": "<leetcode|system-design|behavioral>",
-      "difficulty": "<Easy|Medium|Hard|null>",
-      "rationale": "<1 sentence: why this drill for this role>",
-      "resources": [
-        { "title": "<resource name>", "url": "<real URL>" }
-      ]
-    }
-  ],
   "monthlyPlan": [
     {
       "month": <integer starting from 1>,
@@ -118,6 +107,18 @@ Return a JSON object with this EXACT schema. Every field is required:
       "followUpQuestions": ["<likely follow-up e.g. 'What if the array is sorted?'>"]
     }
   ],
+  "drills": [
+    {
+      "name": "<named drill — either the company question restated as a practice task, e.g. 'LeetCode: Two Sum' or 'Practice: STAR answer for leadership failure', or an extra drill not covered above>",
+      "type": "<leetcode|system-design|behavioral|culture>",
+      "difficulty": "<Easy|Medium|Hard|null>",
+      "rationale": "<1 sentence: what to focus on when practising this — link it to the role or company>",
+      "isExtra": <true if this is an additional drill beyond the company questions, false if it maps to a company question>,
+      "resources": [
+        { "title": "<resource name>", "url": "<real URL>" }
+      ]
+    }
+  ],
   "companyIntel": "<2-3 sentences: engineering culture, what they look for, interview process>"
 }
 
@@ -125,14 +126,14 @@ RULES:
 - fitScore: 80-100 = STRONG FIT, 50-79 = MODERATE FIT, 0-49 = NOT READY
 - monthlyPlan MUST have exactly monthsToReady entries. If monthsToReady is 0, provide 1 entry.
 - Each gap MUST have exactly 2 resources with real URLs (Coursera, YouTube, LeetCode, GitHub, official docs)
-- Each drill MUST have exactly 1 resource with a real URL
 - Provide exactly 4-5 strengths
 - Provide exactly 5-7 gaps
-- Provide exactly 8 drills (4 leetcode, 2 system-design, 2 behavioral)
 - Provide exactly 5 tailored CV bullets
-- Provide exactly 10 company-specific questions (6 technical, 2 behavioral, 2 culture/role-specific)
-- For technical questions: populate leetcodeProblems (1-2 real problems with correct slugs), theoryTopics (2-3 concepts), followUpQuestions (1-2 likely follow-ups)
-- For behavioral/culture questions: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2 follow-ups only)
+- Provide exactly 12 companyQuestions: 7 technical, 3 behavioral, 2 culture/role-specific
+- For technical companyQuestions: populate leetcodeProblems (1-2 real problems), theoryTopics (2-3 concepts), followUpQuestions (1-2 follow-ups)
+- For behavioral/culture companyQuestions: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2 follow-ups only)
+- drills MUST include one drill for EVERY companyQuestion (same topic, practice framing), PLUS 4 extra drills (isExtra:true) covering additional topics that may also come up at this company
+- Each drill MUST have exactly 1 resource with a real URL. For LeetCode drills use the problem URL. For behavioral use a STAR-method guide. For system design use a relevant resource.
 - LeetCode URLs: https://leetcode.com/problems/[slug]/
 - Never use placeholder URLs like "example.com" or "#"`;
 

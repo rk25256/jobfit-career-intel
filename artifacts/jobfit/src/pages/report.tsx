@@ -337,49 +337,53 @@ export default function Report() {
           {/* Sidebar */}
           <div className="space-y-12">
 
-            {/* Named Drills */}
+            {/* Practice Bank */}
             <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
-              <SectionHeader title="Named Drills" />
-              <div className="space-y-4 mt-6">
-                {(analysis.drills ?? []).map((drill, i) => (
-                  <div key={i} className="border border-border" data-testid={`drill-item-${i}`}>
-                    <div className="p-5">
-                      <div className="flex justify-between items-start mb-3">
-                        <span className="text-[10px] font-bold tracking-widest uppercase bg-muted px-2 py-1 text-muted-foreground">
-                          {drill.type}
-                        </span>
-                        {drill.difficulty && (
-                          <span className={`text-[10px] font-bold tracking-widest uppercase ${
-                            drill.difficulty.toLowerCase() === 'hard' ? 'text-destructive' :
-                            drill.difficulty.toLowerCase() === 'medium' ? 'text-orange-500' : 'text-green-600'
-                          }`}>
-                            {drill.difficulty}
-                          </span>
-                        )}
-                      </div>
-                      <h4 className="font-serif font-bold text-base mb-2">{drill.name}</h4>
-                      <p className="text-xs text-muted-foreground mb-4 leading-relaxed">{drill.rationale}</p>
-                      {drill.resources && drill.resources.length > 0 && (
-                        <div className="flex flex-col gap-1.5 pt-3 border-t border-border">
-                          {drill.resources.map((r, j) => (
-                            <a
-                              key={j}
-                              href={r.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-                              data-testid={`drill-resource-${i}-${j}`}
-                            >
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                              {r.title}
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+              <SectionHeader title="Practice Bank" />
+              <p className="text-xs text-muted-foreground mt-3 mb-6 leading-relaxed">
+                Every company question below as a drill, plus extras that may also come up.
+              </p>
+
+              {/* Company question drills */}
+              {(analysis.drills ?? []).filter((d: any) => !d.isExtra).length > 0 && (
+                <div className="mb-6">
+                  <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3 flex items-center gap-2">
+                    <span className="flex-1 border-t border-border" />
+                    <span>From Their Interview Questions</span>
+                    <span className="flex-1 border-t border-border" />
                   </div>
-                ))}
-              </div>
+                  <div className="space-y-3">
+                    {(analysis.drills ?? []).filter((d: any) => !d.isExtra).map((drill: any, i: number) => (
+                      <DrillCard key={i} drill={drill} index={i} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Extra drills */}
+              {(analysis.drills ?? []).filter((d: any) => d.isExtra).length > 0 && (
+                <div>
+                  <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3 flex items-center gap-2">
+                    <span className="flex-1 border-t border-border" />
+                    <span>Also May Come Up</span>
+                    <span className="flex-1 border-t border-border" />
+                  </div>
+                  <div className="space-y-3">
+                    {(analysis.drills ?? []).filter((d: any) => d.isExtra).map((drill: any, i: number) => (
+                      <DrillCard key={i} drill={drill} index={i + 100} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Fallback: if AI didn't set isExtra, show all flat */}
+              {(analysis.drills ?? []).every((d: any) => d.isExtra === undefined) && (
+                <div className="space-y-3">
+                  {(analysis.drills ?? []).map((drill: any, i: number) => (
+                    <DrillCard key={i} drill={drill} index={i} />
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Monthly Prep Plan */}
@@ -430,6 +434,51 @@ function StatCard({ label, value, color }: { label: string; value: string; color
       <div className={`absolute right-0 top-0 bottom-0 w-1.5 ${color}`} />
       <div className="font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-2">{label}</div>
       <div className="font-serif text-4xl font-bold">{value}</div>
+    </div>
+  );
+}
+
+function DrillCard({ drill, index }: { drill: any; index: number }) {
+  return (
+    <div className="border border-border" data-testid={`drill-item-${index}`}>
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-2">
+          <span className={`text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 ${
+            drill.type === 'leetcode' ? 'bg-primary text-white' :
+            drill.type === 'system-design' ? 'bg-foreground text-background' :
+            'bg-muted text-muted-foreground border border-border'
+          }`}>
+            {drill.type}
+          </span>
+          {drill.difficulty && (
+            <span className={`text-[10px] font-bold tracking-widest uppercase ${
+              drill.difficulty.toLowerCase() === 'hard' ? 'text-destructive' :
+              drill.difficulty.toLowerCase() === 'medium' ? 'text-orange-500' : 'text-green-600'
+            }`}>
+              {drill.difficulty}
+            </span>
+          )}
+        </div>
+        <h4 className="font-serif font-bold text-sm mb-1.5">{drill.name}</h4>
+        <p className="text-xs text-muted-foreground leading-relaxed mb-3">{drill.rationale}</p>
+        {(drill.resources ?? []).length > 0 && (
+          <div className="flex flex-col gap-1 pt-3 border-t border-border">
+            {(drill.resources ?? []).map((r: any, j: number) => (
+              <a
+                key={j}
+                href={r.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                data-testid={`drill-resource-${index}-${j}`}
+              >
+                <ExternalLink className="w-3 h-3 shrink-0" />
+                {r.title}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
