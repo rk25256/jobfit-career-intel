@@ -75,7 +75,7 @@ Return a JSON object with this EXACT schema. Every field is required:
   "gaps": [
     {
       "title": "<specific gap>",
-      "description": "<1-2 sentences: what's missing and why it matters for this role>",
+      "description": "<1-2 sentences: what's missing and why it matters>",
       "severity": "<high|medium|low>",
       "resources": [
         { "title": "<resource name>", "url": "<real URL>", "type": "<course|article|video|book|practice>" }
@@ -97,23 +97,24 @@ Return a JSON object with this EXACT schema. Every field is required:
   ],
   "companyQuestions": [
     {
-      "question": "<specific interview question this company is known to ask>",
+      "question": "<specific interview question>",
       "type": "<technical|behavioral|culture|role-specific>",
-      "tip": "<1-2 sentences: how to answer for this company specifically — reference their values, products, or LP>",
+      "subtype": "<ds-algo|system-design|language|domain|leadership|teamwork|motivation|fit>",
+      "tip": "<1-2 sentences: how to answer for this company — reference their values, products, LP, or interview style>",
       "leetcodeProblems": [
-        { "title": "<LeetCode problem name e.g. 'Two Sum'>", "url": "https://leetcode.com/problems/[slug]/", "difficulty": "<Easy|Medium|Hard>" }
+        { "title": "<problem name>", "url": "https://leetcode.com/problems/[slug]/", "difficulty": "<Easy|Medium|Hard>" }
       ],
-      "theoryTopics": ["<concept to study e.g. 'HashMap internals', 'BFS vs DFS'>"],
-      "followUpQuestions": ["<likely follow-up e.g. 'What if the array is sorted?'>"]
+      "theoryTopics": ["<concept to study>"],
+      "followUpQuestions": ["<likely follow-up the interviewer will ask>"]
     }
   ],
   "drills": [
     {
-      "name": "<named drill — either the company question restated as a practice task, e.g. 'LeetCode: Two Sum' or 'Practice: STAR answer for leadership failure', or an extra drill not covered above>",
-      "type": "<leetcode|system-design|behavioral|culture>",
+      "name": "<practice task name e.g. 'LeetCode: Two Sum', 'System Design: URL Shortener', 'STAR: conflict with teammate'>",
+      "type": "<leetcode|system-design|behavioral>",
       "difficulty": "<Easy|Medium|Hard|null>",
-      "rationale": "<1 sentence: what to focus on when practising this — link it to the role or company>",
-      "isExtra": <true if this is an additional drill beyond the company questions, false if it maps to a company question>,
+      "rationale": "<1 sentence: what to focus on — tie it to the role or company>",
+      "isExtra": <true if this covers additional ground beyond the companyQuestions, false if it maps directly to one>,
       "resources": [
         { "title": "<resource name>", "url": "<real URL>" }
       ]
@@ -122,18 +123,28 @@ Return a JSON object with this EXACT schema. Every field is required:
   "companyIntel": "<2-3 sentences: engineering culture, what they look for, interview process>"
 }
 
-RULES:
+QUESTION GENERATION RULES — read carefully:
+You must generate a COMPREHENSIVE question bank that covers virtually everything this company is known to ask for this type of role. Cross-reference the candidate's CV to add targeted questions about their specific projects, tech stack, claimed skills, and any notable gaps.
+
+companyQuestions breakdown — provide ALL of the following:
+  DS & Algorithms (subtype: ds-algo): 6 questions — arrays/strings, trees/graphs, DP, sorting/searching, hash maps, recursion. Pick the ones most relevant to this company's known OA/interview style. For each: 1-2 LeetCode problems, 2-3 theory topics, 1-2 follow-ups.
+  System Design (subtype: system-design): 3 questions — scaled to the role level (intern/junior = simpler components; senior = full distributed systems). For each: theoryTopics only (no LeetCode), 1-2 follow-ups.
+  Language & Tech (subtype: language): 3 questions — probe the specific languages/frameworks on the CV AND those required by the JD that the candidate is weak on. For each: theoryTopics (2-3 concepts), 1-2 follow-ups, no LeetCode.
+  Domain-Specific (subtype: domain): 2 questions — role-specific knowledge (e.g. OS/networking for systems roles, ML for ML roles, web fundamentals for frontend). For each: theoryTopics, follow-ups.
+  Behavioral (subtype: leadership|teamwork): 5 questions — use the company's known framework (e.g. Amazon LP, Google googliness). Reference specific experiences or projects from the CV where possible. No LeetCode, no theoryTopics, 1-2 follow-ups.
+  Culture & Motivation (subtype: motivation|fit): 3 questions — why this company, why this role, career goals. Tie tips to this company's specific culture/mission. No LeetCode, no theoryTopics, 1-2 follow-ups.
+
+drills MUST include:
+  - One drill for every ds-algo and system-design companyQuestion (isExtra: false)
+  - One drill for every language/domain companyQuestion where hands-on practice applies (isExtra: false)
+  - 3 extra drills (isExtra: true) covering additional adjacent topics this company may also probe
+
+OTHER RULES:
 - fitScore: 80-100 = STRONG FIT, 50-79 = MODERATE FIT, 0-49 = NOT READY
 - monthlyPlan MUST have exactly monthsToReady entries. If monthsToReady is 0, provide 1 entry.
-- Each gap MUST have exactly 2 resources with real URLs (Coursera, YouTube, LeetCode, GitHub, official docs)
-- Provide exactly 4-5 strengths
-- Provide exactly 5-7 gaps
-- Provide exactly 5 tailored CV bullets
-- Provide exactly 12 companyQuestions: 7 technical, 3 behavioral, 2 culture/role-specific
-- For technical companyQuestions: populate leetcodeProblems (1-2 real problems), theoryTopics (2-3 concepts), followUpQuestions (1-2 follow-ups)
-- For behavioral/culture companyQuestions: leetcodeProblems=[], theoryTopics=[], followUpQuestions (1-2 follow-ups only)
-- drills MUST include one drill for EVERY companyQuestion (same topic, practice framing), PLUS 4 extra drills (isExtra:true) covering additional topics that may also come up at this company
-- Each drill MUST have exactly 1 resource with a real URL. For LeetCode drills use the problem URL. For behavioral use a STAR-method guide. For system design use a relevant resource.
+- Each gap MUST have exactly 2 resources with real URLs
+- Provide 4-5 strengths, 5-7 gaps, 3 tailored CV bullets
+- Each drill: exactly 1 resource with a real URL. LeetCode drills → problem URL. Behavioral → STAR guide. System design → relevant resource.
 - LeetCode URLs: https://leetcode.com/problems/[slug]/
 - Never use placeholder URLs like "example.com" or "#"`;
 

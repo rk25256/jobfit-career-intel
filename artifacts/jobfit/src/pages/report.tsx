@@ -242,94 +242,11 @@ export default function Report() {
             {/* Company Questions */}
             {(analysis.companyQuestions ?? []).length > 0 && (
               <section className="animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
-                <SectionHeader title="Company-Specific Interview Questions" />
+                <SectionHeader title="Interview Question Bank" />
                 <p className="text-muted-foreground mt-6 mb-8 text-lg">
-                  Questions this company is known to ask — and exactly how to answer them.
+                  Every question this company is known to ask for this role — grouped by category, tailored to your background.
                 </p>
-                <div className="space-y-6">
-                  {(analysis.companyQuestions ?? []).map((q: any, i: number) => (
-                    <div key={i} className="border border-border" data-testid={`company-question-${i}`}>
-                      <div className="p-6">
-                        {/* Header */}
-                        <div className="flex items-center gap-3 mb-4">
-                          <span className={`text-[10px] font-bold tracking-widest uppercase px-2 py-1 ${
-                            q.type === 'technical' ? 'bg-primary text-white' :
-                            q.type === 'behavioral' ? 'bg-muted text-muted-foreground border border-border' :
-                            'border border-border text-muted-foreground'
-                          }`}>
-                            {q.type}
-                          </span>
-                        </div>
-
-                        {/* Question */}
-                        <h4 className="font-serif text-lg font-bold mb-4">"{q.question}"</h4>
-
-                        {/* How to Answer */}
-                        <div className="pt-4 border-t border-border mb-4">
-                          <div className="text-[10px] font-bold tracking-widest uppercase text-primary mb-2">How to Answer</div>
-                          <p className="text-sm text-muted-foreground leading-relaxed">{q.tip}</p>
-                        </div>
-
-                        {/* LeetCode Problems — technical only */}
-                        {(q.leetcodeProblems ?? []).length > 0 && (
-                          <div className="pt-4 border-t border-border mb-4">
-                            <div className="text-[10px] font-bold tracking-widest uppercase text-primary mb-3">Practice on LeetCode</div>
-                            <div className="flex flex-col gap-2">
-                              {(q.leetcodeProblems ?? []).map((p: any, j: number) => (
-                                <a
-                                  key={j}
-                                  href={p.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center justify-between gap-3 text-sm font-medium hover:underline group"
-                                  data-testid={`cq-leetcode-${i}-${j}`}
-                                >
-                                  <span className="flex items-center gap-2">
-                                    <ExternalLink className="w-3.5 h-3.5 text-primary shrink-0" />
-                                    {p.title}
-                                  </span>
-                                  <span className={`text-[9px] font-bold tracking-widest uppercase shrink-0 ${
-                                    p.difficulty === 'Hard' ? 'text-destructive' :
-                                    p.difficulty === 'Medium' ? 'text-orange-500' : 'text-green-600'
-                                  }`}>{p.difficulty}</span>
-                                </a>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Theory Topics — technical only */}
-                        {(q.theoryTopics ?? []).length > 0 && (
-                          <div className="pt-4 border-t border-border mb-4">
-                            <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3">Theory to Study</div>
-                            <div className="flex flex-wrap gap-2">
-                              {(q.theoryTopics ?? []).map((t: string, j: number) => (
-                                <span key={j} className="text-xs border border-border px-2.5 py-1 text-foreground bg-muted/40">
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Follow-up Questions */}
-                        {(q.followUpQuestions ?? []).length > 0 && (
-                          <div className="pt-4 border-t border-border">
-                            <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3">Likely Follow-ups</div>
-                            <ul className="space-y-1.5">
-                              {(q.followUpQuestions ?? []).map((fq: string, j: number) => (
-                                <li key={j} className="text-xs text-muted-foreground flex gap-2">
-                                  <span className="text-primary shrink-0 mt-0.5">›</span>
-                                  {fq}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <QuestionBank questions={analysis.companyQuestions ?? []} />
               </section>
             )}
           </div>
@@ -434,6 +351,129 @@ function StatCard({ label, value, color }: { label: string; value: string; color
       <div className={`absolute right-0 top-0 bottom-0 w-1.5 ${color}`} />
       <div className="font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-2">{label}</div>
       <div className="font-serif text-4xl font-bold">{value}</div>
+    </div>
+  );
+}
+
+const QUESTION_GROUPS: { label: string; subtypes: string[]; color: string }[] = [
+  { label: 'DS & Algorithms',   subtypes: ['ds-algo'],               color: 'bg-primary text-white' },
+  { label: 'System Design',     subtypes: ['system-design'],          color: 'bg-foreground text-background' },
+  { label: 'Language & Tech',   subtypes: ['language'],               color: 'bg-blue-600 text-white' },
+  { label: 'Domain-Specific',   subtypes: ['domain'],                 color: 'bg-orange-600 text-white' },
+  { label: 'Behavioral',        subtypes: ['leadership','teamwork'],  color: 'bg-muted text-foreground border border-border' },
+  { label: 'Culture & Fit',     subtypes: ['motivation','fit','culture','role-specific'], color: 'border border-border text-muted-foreground' },
+];
+
+function QuestionBank({ questions }: { questions: any[] }) {
+  const grouped = QUESTION_GROUPS.map(g => ({
+    ...g,
+    items: questions.filter(q =>
+      g.subtypes.includes(q.subtype ?? '') ||
+      // fallback: bucket by type if subtype missing
+      (g.subtypes.includes('ds-algo') && q.type === 'technical' && !q.subtype) ||
+      (g.label === 'Behavioral' && q.type === 'behavioral' && !q.subtype) ||
+      (g.label === 'Culture & Fit' && (q.type === 'culture' || q.type === 'role-specific') && !q.subtype)
+    ),
+  })).filter(g => g.items.length > 0);
+
+  // catch-all for any questions that didn't land in a group
+  const placed = new Set(grouped.flatMap(g => g.items));
+  const ungrouped = questions.filter(q => !placed.has(q));
+
+  return (
+    <div className="space-y-10">
+      {grouped.map((group, gi) => (
+        <div key={gi}>
+          <div className="flex items-center gap-3 mb-5">
+            <span className={`text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 ${group.color}`}>
+              {group.label}
+            </span>
+            <span className="text-[10px] text-muted-foreground">{group.items.length} question{group.items.length !== 1 ? 's' : ''}</span>
+            <span className="flex-1 border-t border-border" />
+          </div>
+          <div className="space-y-5">
+            {group.items.map((q: any, i: number) => (
+              <QuestionCard key={i} q={q} index={`${gi}-${i}`} />
+            ))}
+          </div>
+        </div>
+      ))}
+      {ungrouped.length > 0 && (
+        <div>
+          <div className="flex items-center gap-3 mb-5">
+            <span className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 border border-border text-muted-foreground">Other</span>
+            <span className="flex-1 border-t border-border" />
+          </div>
+          <div className="space-y-5">
+            {ungrouped.map((q: any, i: number) => <QuestionCard key={i} q={q} index={`ug-${i}`} />)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuestionCard({ q, index }: { q: any; index: string }) {
+  return (
+    <div className="border border-border" data-testid={`company-question-${index}`}>
+      <div className="p-6">
+        {/* Question */}
+        <h4 className="font-serif text-lg font-bold mb-4">"{q.question}"</h4>
+
+        {/* How to Answer */}
+        <div className="mb-4">
+          <div className="text-[10px] font-bold tracking-widest uppercase text-primary mb-2">How to Answer</div>
+          <p className="text-sm text-muted-foreground leading-relaxed">{q.tip}</p>
+        </div>
+
+        {/* LeetCode Practice */}
+        {(q.leetcodeProblems ?? []).length > 0 && (
+          <div className="pt-4 border-t border-border mb-4">
+            <div className="text-[10px] font-bold tracking-widest uppercase text-primary mb-3">Practice on LeetCode</div>
+            <div className="flex flex-col gap-2">
+              {(q.leetcodeProblems ?? []).map((p: any, j: number) => (
+                <a key={j} href={p.url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between gap-3 text-sm font-medium hover:underline">
+                  <span className="flex items-center gap-2">
+                    <ExternalLink className="w-3.5 h-3.5 text-primary shrink-0" />
+                    {p.title}
+                  </span>
+                  <span className={`text-[9px] font-bold tracking-widest uppercase shrink-0 ${
+                    p.difficulty === 'Hard' ? 'text-destructive' :
+                    p.difficulty === 'Medium' ? 'text-orange-500' : 'text-green-600'
+                  }`}>{p.difficulty}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Theory Topics */}
+        {(q.theoryTopics ?? []).length > 0 && (
+          <div className="pt-4 border-t border-border mb-4">
+            <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-3">Theory to Study</div>
+            <div className="flex flex-wrap gap-2">
+              {(q.theoryTopics ?? []).map((t: string, j: number) => (
+                <span key={j} className="text-xs border border-border px-2.5 py-1 bg-muted/40">{t}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Follow-ups */}
+        {(q.followUpQuestions ?? []).length > 0 && (
+          <div className="pt-4 border-t border-border">
+            <div className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground mb-2">Likely Follow-ups</div>
+            <ul className="space-y-1.5">
+              {(q.followUpQuestions ?? []).map((fq: string, j: number) => (
+                <li key={j} className="text-xs text-muted-foreground flex gap-2">
+                  <span className="text-primary shrink-0">›</span>{fq}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
