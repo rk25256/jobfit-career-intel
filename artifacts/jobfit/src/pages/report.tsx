@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGetAnalysis, useSaveAnalysis, getGetAnalysisQueryKey } from '@workspace/api-client-react';
 import { useParams, Link } from 'wouter';
-import { Bookmark, BookmarkCheck, AlertTriangle, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Bookmark, BookmarkCheck, AlertTriangle, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -13,8 +13,16 @@ export default function Report() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
+  const isProcessing = (data: any) =>
+    data?.status === 'processing' || data?.status === 'pending';
+
   const { data: analysis, isLoading, isError } = useGetAnalysis(id || '', {
-    query: { enabled: !!id, queryKey: getGetAnalysisQueryKey(id || '') }
+    query: {
+      enabled: !!id,
+      queryKey: getGetAnalysisQueryKey(id || ''),
+      // Poll every 3 s while the analysis is still being generated
+      refetchInterval: (query) => isProcessing(query.state.data) ? 3000 : false,
+    }
   });
 
   const saveMutation = useSaveAnalysis();
@@ -36,6 +44,50 @@ export default function Report() {
   };
 
   if (isLoading) return <ReportSkeleton />;
+
+  // Still generating — show an animated waiting screen
+  if (analysis && isProcessing(analysis)) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background font-sans">
+        <Header />
+        <main className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-8">
+          <Loader2 className="w-16 h-16 animate-spin text-primary" strokeWidth={1} />
+          <div>
+            <h2 className="font-serif text-3xl font-bold mb-3">Generating your report...</h2>
+            <p className="text-muted-foreground max-w-sm mx-auto">
+              Our AI analyst is reading your CV, cross-referencing the role, and preparing your brutal editorial briefing. Usually takes 60–90 seconds.
+            </p>
+          </div>
+          <div className="w-64 h-1 bg-border relative overflow-hidden">
+            <div className="absolute top-0 bottom-0 left-0 bg-primary animate-[marquee_2s_ease-in-out_infinite] w-1/2" />
+          </div>
+          <p className="text-xs text-muted-foreground tracking-widest uppercase">This page refreshes automatically</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Analysis failed
+  if (analysis?.status === 'failed') {
+    return (
+      <div className="min-h-screen flex flex-col bg-background font-sans">
+        <Header />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="text-center space-y-4">
+            <h1 className="font-serif text-3xl font-bold">Analysis failed</h1>
+            <p className="text-muted-foreground">Something went wrong generating your report. Please try again.</p>
+            <Link href="/analyse">
+              <Button className="mt-4 rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold">
+                Try Again
+              </Button>
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (isError || !analysis) {
     return (

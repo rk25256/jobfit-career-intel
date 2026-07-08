@@ -91,6 +91,8 @@ export interface TailoredBullet {
 
 export interface Analysis {
   id: string;
+  /** processing | complete | failed */
+  status: string;
   title: string;
   fitScore: number;
   fitVerdict: string;

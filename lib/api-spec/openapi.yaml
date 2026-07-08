@@ -274,6 +274,9 @@ components:
       properties:
         id:
           type: string
+        status:
+          type: string
+          description: "processing | complete | failed"
         title:
           type: string
         fitScore:
@@ -329,6 +332,7 @@ components:
           format: date-time
       required:
         - id
+        - status
         - title
         - fitScore
         - fitVerdict

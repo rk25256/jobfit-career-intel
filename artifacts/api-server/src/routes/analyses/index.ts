@@ -9,6 +9,7 @@ import {
   SaveAnalysisBody,
 } from "@workspace/api-zod";
 import { randomUUID } from "crypto";
+import { logger } from "../../lib/logger.js";
 
 const router: IRouter = Router();
 
@@ -29,20 +30,14 @@ router.get("/analyses", async (req, res): Promise<void> => {
   res.json(analyses);
 });
 
-// POST /analyses — create a new analysis via AI
-router.post("/analyses", async (req, res): Promise<void> => {
-  const parsed = CreateAnalysisBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-
-  const { cvText, linkedInUrl, jobDescription, companyName, roleName } = parsed.data;
-
-  if (!cvText || cvText.trim().length < 50) {
-    res.status(400).json({ error: "CV text is too short. Please provide a complete CV." });
-    return;
-  }
+async function runAnalysis(id: string, params: {
+  cvText: string;
+  linkedInUrl?: string | null;
+  jobDescription?: string | null;
+  companyName?: string | null;
+  roleName?: string | null;
+}) {
+  const { cvText, linkedInUrl, jobDescription, companyName, roleName } = params;
 
   const targetDescription = jobDescription
     ? `Full Job Description:\n${jobDescription}`
@@ -100,6 +95,7 @@ Return a JSON object with this EXACT schema. Every field is required:
       "question": "<specific interview question>",
       "type": "<technical|behavioral|culture|role-specific>",
       "subtype": "<ds-algo|system-design|language|domain|leadership|teamwork|motivation|fit>",
+      "source": "<standard|cv-personalised>",
       "tip": "<1-2 sentences: how to answer for this company — reference their values, products, LP, or interview style>",
       "leetcodeProblems": [
         { "title": "<problem name>", "url": "https://leetcode.com/problems/[slug]/", "difficulty": "<Easy|Medium|Hard>" }
@@ -187,8 +183,7 @@ OTHER RULES:
 
     const block = message.content[0];
     if (block.type !== "text") {
-      res.status(500).json({ error: "AI returned unexpected response format" });
-      return;
+      throw new Error("AI returned unexpected response format");
     }
 
     rawResponse = block.text.trim();
@@ -197,14 +192,11 @@ OTHER RULES:
     }
 
     const ai = JSON.parse(rawResponse);
-
     const monthsToReady = Math.max(0, parseInt(ai.monthsToReady) || 0);
 
-    const id = randomUUID();
-    const [analysis] = await db
-      .insert(analysesTable)
-      .values({
-        id,
+    await db
+      .update(analysesTable)
+      .set({
         title: ai.title ?? `${roleName ?? "Role"} @ ${companyName ?? "Company"}`,
         fitScore: Math.min(100, Math.max(0, parseInt(ai.fitScore) || 0)),
         fitVerdict: ai.fitVerdict ?? "NOT READY",
@@ -225,28 +217,81 @@ OTHER RULES:
           type: d.type ?? "leetcode",
           difficulty: d.difficulty ?? null,
           rationale: d.rationale ?? "",
+          isExtra: d.isExtra ?? false,
           resources: d.resources ?? [],
         })),
         monthlyPlan: ai.monthlyPlan ?? [],
         companyQuestions: ai.companyQuestions ?? [],
         companyIntel: ai.companyIntel ?? null,
-        cvText,
-        jobDescription: jobDescription ?? null,
-        companyName: companyName ?? null,
-        roleName: roleName ?? null,
-        isSaved: false,
+        status: "complete",
       })
-      .returning();
+      .where(eq(analysesTable.id, id));
 
-    res.status(201).json(analysis);
+    logger.info({ id }, "Analysis completed successfully");
   } catch (err) {
-    req.log.error({ err, rawResponse: rawResponse.substring(0, 500) }, "Analysis creation failed");
-    if (err instanceof SyntaxError) {
-      res.status(500).json({ error: "AI returned malformed response. Please try again." });
-    } else {
-      res.status(500).json({ error: "Analysis failed. Please try again." });
-    }
+    logger.error({ err, id, rawResponse: rawResponse.substring(0, 500) }, "Background analysis failed");
+    await db
+      .update(analysesTable)
+      .set({ status: "failed" })
+      .where(eq(analysesTable.id, id));
   }
+}
+
+// POST /analyses — create a new analysis via AI (async)
+router.post("/analyses", async (req, res): Promise<void> => {
+  const parsed = CreateAnalysisBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const { cvText, linkedInUrl, jobDescription, companyName, roleName } = parsed.data;
+
+  if (!cvText || cvText.trim().length < 50) {
+    res.status(400).json({ error: "CV text is too short. Please provide a complete CV." });
+    return;
+  }
+
+  const id = randomUUID();
+
+  // Insert a pending row immediately and return — AI runs in the background
+  const [analysis] = await db
+    .insert(analysesTable)
+    .values({
+      id,
+      title: roleName && companyName
+        ? `${roleName} @ ${companyName}`
+        : jobDescription
+          ? "Analysing..."
+          : `${roleName ?? "Role"} @ ${companyName ?? "Company"}`,
+      fitScore: 0,
+      fitVerdict: "NOT READY",
+      summary: "",
+      strengths: [],
+      gaps: [],
+      requirementsMatched: 0,
+      totalRequirements: 0,
+      monthsToReady: 0,
+      tailoredCV: [],
+      drills: [],
+      monthlyPlan: [],
+      companyQuestions: [],
+      companyIntel: null,
+      cvText,
+      jobDescription: jobDescription ?? null,
+      companyName: companyName ?? null,
+      roleName: roleName ?? null,
+      status: "processing",
+      isSaved: false,
+    })
+    .returning();
+
+  // Respond immediately with the ID — client will poll GET /analyses/:id
+  res.status(202).json({ id: analysis.id, status: "processing" });
+
+  // Fire-and-forget background job (no await)
+  runAnalysis(id, { cvText, linkedInUrl, jobDescription, companyName, roleName })
+    .catch((err) => logger.error({ err, id }, "Unhandled error in runAnalysis"));
 });
 
 // GET /analyses/:id — get single analysis

@@ -48,6 +48,7 @@ export const analysesTable = pgTable("analyses", {
   jobDescription: text("job_description"),
   companyName: text("company_name"),
   roleName: text("role_name"),
+  status: text("status").notNull().default("processing"),
   isSaved: boolean("is_saved").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
