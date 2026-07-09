@@ -47,7 +47,7 @@ AUTHOR
  
 Radha Kumar
 Computer Science student, University College Dublin
-LinkedIn: https://www.linkedin.com/in/radha-kumar-295b9b386
+
 GitHub: https://github.com/rk25256
 LinkedIn: https://www.linkedin.com/in/radha-kumar-295b9b386
 GitHub: https://github.com/rk25256
